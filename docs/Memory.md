@@ -14,7 +14,7 @@ The project's running memory: current state, what was learned, and what comes ne
 - 5.7 Swift (`sdks/swift`, 13 tests + 2 live skipped on Linux) and Kotlin (`sdks/kotlin`, 23 tests incl. live join against the dev stack) reference clients done. **Phase 5 complete.**
 - **Phase 6 done** (M5, egress): `pkg/agent` worker registry + `/worker`, `pkg/egress` manager/store, EgressService, `cmd/egress` worker with track / participant / room composite pipelines (`egress/pipeline`), uploaders (`egress/upload`, local + S3), web template (`egress/template`), `deploy/Dockerfile.egress`, compose profile `egress`. Tests: `test/egress_test.go` (real worker, fake pipeline), `pkg/agent`, `pkg/egress`, `egress/upload` (gofakes3), `egress/pipeline/media_test.go` (real ffmpeg/Chromium in `ruvyra/egress-test:dev`).
 - **Phase 7 done** (M6, agents + E2EE): `pkg/agent.Dispatcher` + AgentDispatchService, agents SDK (`sdks/go/agents`), `examples/voice-assistant` (OpenAI Realtime over WebRTC, tested against a fake OpenAI peer; **never run against the real service**: no key here), encrypted simulcast forwarding test, compose profiles `agents` + `demo` (meet app with "Invite assistant" and transcripts), CLI `dispatch` + `token create -agent`. Tests: `pkg/agent`, `test/agents_test.go`, `test/e2ee_test.go`, `examples/voice-assistant`, meet browser e2e 3/3, `TestLiveAgentDispatch` against compose.
-- **Phase 8 done** (hardening): UDP mux send sockets (SO_REUSEPORT + CBPF steering, ADR-030), load-test media latency verdict, opt-in `TestLoadScale`, pprof listener (`pprof_port`), 9 fuzz targets (`scripts/fuzz.sh`), input limits (SDP 128 KiB, add_track/name caps), `TestAuthMatrix`, tokens in the `Authorization` header (Go SDK, proxy), govulncheck clean (pion/stun 3.1.7, x/net 0.65, `toolchain go1.26.12`), `.github/workflows/ci.yml` (never run on GitHub; its steps pass locally: gofmt, vet, staticcheck, actionlint, JS typecheck/audit), `docs/Deployment.md`, `docs/API.md`, `deploy/docker-compose.prod.yml` + `Caddyfile.example`.
+- **Phase 8 done** (hardening): UDP mux send sockets (SO_REUSEPORT + CBPF steering, ADR-030), load-test media latency verdict, opt-in `TestLoadScale`, pprof listener (`pprof_port`), 9 fuzz targets (`scripts/fuzz.sh`), input limits (SDP 128 KiB, add_track/name caps), `TestAuthMatrix`, tokens in the `Authorization` header (Go SDK, proxy), govulncheck clean (pion/stun 3.1.7, x/net 0.65, `toolchain go1.26.12`), `.github/workflows/ci.yml` (passes on GitHub since 2026-12-19: gofmt, vet, staticcheck, actionlint, JS typecheck/audit), `docs/Deployment.md`, `docs/API.md`, `deploy/docker-compose.prod.yml` + `Caddyfile.example`.
 - **Next / open:** GCC delay-based drops (~3–4 per subscriber per 40 s even on idle loopback; faster probing didn't help); migrate `SetNAT1To1IPs` to `SetICEAddressRewriteRules` with a LAN media test. Also open: the Go room client doesn't act on `leave{action: reconnect}` yet (it disconnects; a full rejoin with republish belongs in the SDK work).
 
 ## Key facts to remember
@@ -94,6 +94,10 @@ The project's running memory: current state, what was learned, and what comes ne
 - `test/live_test.go` (`-tags live`) checks a running server end to end; run it from the host path (`-url=http://<LAN IP>:7880`) and inside the compose network (`--network ruvyra_default`, `-url=http://ruvyra:7880`).
 
 ## Session log
+
+### 2026-12-19 (contributor docs)
+- Added `CONTRIBUTING.md` and opened nine starter issues on GitHub (labels `good first issue`, `help wanted`). `CONTRIBUTING.md` points to GitHub private vulnerability reporting, enabled in the repo settings.
+- Found while drafting: hiding the chat panel in react-meet unmounts it and loses the history (GitHub issue "closing the chat panel deletes the chat history", not fixed).
 
 ### 2026-12-19 (GitHub)
 - Repo published at https://github.com/sonambharti/Ruvyra (public, `main`); the first CI run passed all five jobs.

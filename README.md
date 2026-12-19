@@ -25,6 +25,7 @@ Open http://localhost:8080 in two browser tabs and join the same room. (Other de
 - [Decision log](docs/Decision.md)
 - [Security](docs/Security.md)
 - [Engineering rules](docs/Rules.md)
+- [Contributing](CONTRIBUTING.md): setup, tests, pull requests
 
 ## Development
 

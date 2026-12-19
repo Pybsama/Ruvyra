@@ -76,7 +76,7 @@
 - Redis: password/ACL plus TLS when it crosses hosts.
 - `govulncheck ./...` and `npm audit` run in CI. Dependabot/renovate for updates. `go.mod` sets `toolchain` to the oldest Go patch release without known reachable vulnerabilities (go1.26.12 as of 2026-12).
 - Fuzzing (`scripts/fuzz.sh`): data packet codec, signaling/worker JSON decoding, token and internal-signature verification, and the participant message handler in a live room. Crashers land in `testdata/fuzz/` and are replayed by `go test`.
-- Vulnerability reports go to `SECURITY` contact in the repo README. Fixes ship as patch releases.
+- Vulnerability reports go through GitHub private vulnerability reporting (`CONTRIBUTING.md`). Fixes ship as patch releases.
 
 ## 8. Security checklist for every PR
 
