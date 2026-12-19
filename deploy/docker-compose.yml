@@ -1,0 +1,115 @@
+# Production-style single node. Usage:
+#   cp deploy/.env.example deploy/.env   # set key/secret/IP
+#   docker compose -f deploy/docker-compose.yml up --build
+# On Linux hosts, `network_mode: host` gives the best UDP performance; port
+# mappings are used here so it also works on Docker Desktop (Windows/macOS).
+name: ruvyra
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+  ruvyra:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    image: ruvyra/server:dev
+    command: ["--config", "/etc/ruvyra/ruvyra.yaml"]
+    environment:
+      RUVYRA_KEYS: "${RUVYRA_API_KEY:-}: ${RUVYRA_API_SECRET:-}"
+      RUVYRA_NODE_IP: "${RUVYRA_NODE_IP:-127.0.0.1}"
+      # Profiling (off when empty). Not published: profile from the compose
+      # network, see README "Profiling".
+      RUVYRA_PPROF_PORT: "${RUVYRA_PPROF_PORT:-}"
+    volumes:
+      - ./ruvyra.yaml:/etc/ruvyra/ruvyra.yaml:ro
+    ports:
+      - "7880:7880/tcp"
+      - "7881:7881/tcp"
+      - "7882:7882/udp"
+    depends_on:
+      - redis
+    restart: unless-stopped
+    read_only: true
+    # SIGTERM drains for up to shutdown_timeout (30 s) before closing rooms.
+    stop_grace_period: 45s
+
+  # Egress worker (recording / RTMP). Opt in with the profile:
+  #   docker compose -f deploy/docker-compose.yml --profile egress up --build
+  # Files land in deploy/recordings unless the request uploads to S3.
+  # Scale with `--scale egress=N`; each worker registers with the server.
+  egress:
+    profiles: ["egress"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.egress
+    image: ruvyra/egress:dev
+    environment:
+      RUVYRA_URL: "ws://ruvyra:7880"
+      RUVYRA_API_KEY: "${RUVYRA_API_KEY:-}"
+      RUVYRA_API_SECRET: "${RUVYRA_API_SECRET:-}"
+      RUVYRA_EGRESS_CAPACITY: "${RUVYRA_EGRESS_CAPACITY:-}"
+      # Defaults for requests that name only a bucket (optional).
+      RUVYRA_S3_ENDPOINT: "${RUVYRA_S3_ENDPOINT:-}"
+      RUVYRA_S3_REGION: "${RUVYRA_S3_REGION:-}"
+      RUVYRA_S3_BUCKET: "${RUVYRA_S3_BUCKET:-}"
+      RUVYRA_S3_ACCESS_KEY: "${RUVYRA_S3_ACCESS_KEY:-}"
+      RUVYRA_S3_SECRET: "${RUVYRA_S3_SECRET:-}"
+    volumes:
+      - ./recordings:/out
+    # Chromium needs more than the default 64 MB of /dev/shm.
+    shm_size: "1gb"
+    depends_on:
+      - ruvyra
+    restart: unless-stopped
+    # SIGTERM finishes running jobs' files before exit.
+    stop_grace_period: 60s
+
+  # Voice assistant agent (OpenAI Realtime). Needs OPENAI_API_KEY in deploy/.env:
+  #   docker compose -f deploy/docker-compose.yml --profile agents up -d --build
+  # Rooms get it through a dispatch (token room_config, CreateRoom agents,
+  # CreateDispatch, or "Invite assistant" in the demo app).
+  voice-agent:
+    profiles: ["agents"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.agent
+    image: ruvyra/voice-agent:dev
+    environment:
+      RUVYRA_URL: "ws://ruvyra:7880"
+      RUVYRA_API_KEY: "${RUVYRA_API_KEY:-}"
+      RUVYRA_API_SECRET: "${RUVYRA_API_SECRET:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_REALTIME_MODEL: "${OPENAI_REALTIME_MODEL:-}"
+      OPENAI_VOICE: "${OPENAI_VOICE:-}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-}"
+      ASSISTANT_INSTRUCTIONS: "${ASSISTANT_INSTRUCTIONS:-}"
+    depends_on:
+      - ruvyra
+    restart: unless-stopped
+    read_only: true
+
+  # Meeting app (examples/react-meet) on http://localhost:8080:
+  #   docker compose -f deploy/docker-compose.yml --profile demo up -d --build
+  # RUVYRA_PUBLIC_URL tells browsers where the server is (default ws://<page host>:7880).
+  # "Invite assistant" calls AgentDispatchService through RUVYRA_API_URL.
+  meet:
+    profiles: ["demo"]
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.meet
+    image: ruvyra/meet:dev
+    environment:
+      RUVYRA_API_KEY: "${RUVYRA_API_KEY:-}"
+      RUVYRA_API_SECRET: "${RUVYRA_API_SECRET:-}"
+      RUVYRA_PUBLIC_URL: "${RUVYRA_PUBLIC_URL:-}"
+      RUVYRA_API_URL: "http://ruvyra:7880"
+      MEET_AGENTS: "voice-assistant"
+    ports:
+      - "8080:8080/tcp"
+    depends_on:
+      - ruvyra
+    restart: unless-stopped
+    read_only: true

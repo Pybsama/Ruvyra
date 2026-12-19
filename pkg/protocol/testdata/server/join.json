@@ -1,0 +1,9 @@
+{"type":"join","payload":{
+ "room":{"sid":"RM_abc123def456","name":"demo","metadata":"","creation_time":1733650000,"empty_timeout":300,"departure_timeout":20,"max_participants":0,"num_participants":2,"num_publishers":1,"active_recording":false},
+ "participant":{"sid":"PA_abc123def456","identity":"alice","name":"Alice","metadata":"","state":"joined","kind":"standard","joined_at":1733650000,"is_publisher":false,
+   "permission":{"can_subscribe":true,"can_publish":true,"can_publish_data":true,"can_update_metadata":false,"hidden":false,"recorder":false,"agent":false},"tracks":[],"version":1},
+ "other_participants":[{"sid":"PA_bob000000000","identity":"bob","name":"","metadata":"","attributes":{"k":"v"},"state":"active","kind":"agent","joined_at":1733649000,"is_publisher":true,
+   "tracks":[{"sid":"TR_abc123def456","type":"audio","source":"microphone","name":"mic","mime_type":"audio/opus","mid":"0","muted":false,"width":0,"height":0,"simulcast":false,"disable_dtx":false,"stereo":false,"encryption":"none"}]}],
+ "server_info":{"version":"0.1.0","protocol":1,"node_id":"ND_abc123def456","region":"eu"},
+ "ice_servers":[{"urls":["turn:turn.example.com:3478?transport=udp"],"username":"1733660000:PA_abc123def456","credential":"x"}],
+ "subscriber_primary":true,"ping_interval":10,"ping_timeout":20}}

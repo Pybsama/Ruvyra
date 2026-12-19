@@ -1,0 +1,12 @@
+.git
+bin
+out
+recordings
+**/node_modules
+**/dist
+.env
+*.key
+*.pem
+docs
+.pnpm-store
+deploy/recordings

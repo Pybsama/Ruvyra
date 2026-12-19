@@ -1,0 +1,60 @@
+# Two-node cluster with Redis, in dev mode (keys devkey/secret), for trying
+# multi-node routing on one machine (Task 4.6). Usage:
+#   RUVYRA_NODE_IP=<your LAN IP> docker compose -f deploy/docker-compose.cluster.yml up -d --build
+# Node 1: http://<LAN IP>:7880   Node 2: http://<LAN IP>:7890
+# Each room lives on one node; joining or calling the API through the other
+# node is proxied to it. Check it end to end (one client per node):
+#   scripts/dgo.sh test -tags live -run TestLiveCluster ./test/ -args -url=http://<LAN IP>:7880 -url2=http://<LAN IP>:7890
+# Each node announces its own media ports, so node 2 uses 7891/7892 inside
+# the container too (host and container ports must match for ICE).
+name: ruvyra-cluster
+
+x-node: &node
+  image: ruvyra/server:dev
+  command: ["--config", "/etc/ruvyra/ruvyra.yaml", "--dev"]
+  volumes:
+    - ./ruvyra.yaml:/etc/ruvyra/ruvyra.yaml:ro
+  depends_on:
+    - redis
+  restart: unless-stopped
+  read_only: true
+  # SIGTERM drains for up to shutdown_timeout (30 s) before closing rooms.
+  stop_grace_period: 45s
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
+  node1:
+    <<: *node
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.server
+    environment:
+      RUVYRA_NODE_IP: "${RUVYRA_NODE_IP:-127.0.0.1}"
+      RUVYRA_CONFIG_BODY: |
+        port: 7880
+        rtc: {tcp_port: 7881, udp_port: 7882}
+        redis: {address: "redis:6379"}
+    ports:
+      - "7880:7880/tcp"
+      - "7881:7881/tcp"
+      - "7882:7882/udp"
+
+  node2:
+    <<: *node
+    environment:
+      RUVYRA_NODE_IP: "${RUVYRA_NODE_IP:-127.0.0.1}"
+      RUVYRA_CONFIG_BODY: |
+        port: 7890
+        rtc: {tcp_port: 7891, udp_port: 7892}
+        redis: {address: "redis:6379"}
+    ports:
+      - "7890:7890/tcp"
+      - "7891:7891/tcp"
+      - "7892:7892/udp"
+    depends_on:
+      - redis
+      - node1 # node1 builds the shared image

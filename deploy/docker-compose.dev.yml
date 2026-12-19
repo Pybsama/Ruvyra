@@ -1,0 +1,26 @@
+# Development override: dev keys (devkey/secret), debug logs and the test page
+# at http://localhost:7880/dev/. Usage:
+#   RUVYRA_NODE_IP=<your LAN IP> docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.dev.yml up --build
+# Check media end to end against it (two Go clients, audio + data):
+#   scripts/dgo.sh test -tags live -run TestLive ./test/ -args -url=http://<your LAN IP>:7880
+services:
+  ruvyra:
+    command: ["--config", "/etc/ruvyra/ruvyra.yaml", "--dev"]
+    environment:
+      RUVYRA_KEYS: ""
+  egress:
+    environment:
+      RUVYRA_DEV: "1"
+      RUVYRA_API_KEY: ""
+      RUVYRA_API_SECRET: ""
+      RUVYRA_LOG_LEVEL: debug
+  voice-agent:
+    environment:
+      RUVYRA_DEV: "1"
+      RUVYRA_API_KEY: ""
+      RUVYRA_API_SECRET: ""
+      RUVYRA_LOG_LEVEL: debug
+  meet:
+    environment:
+      RUVYRA_API_KEY: devkey
+      RUVYRA_API_SECRET: secret

@@ -1,0 +1,12 @@
+{
+  "name": "ruvyra-js",
+  "private": true,
+  "description": "Ruvyra JavaScript SDKs (pnpm workspace)",
+  "packageManager": "pnpm@12.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}

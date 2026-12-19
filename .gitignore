@@ -1,0 +1,33 @@
+# Binaries
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Secrets
+.env
+*.key
+*.pem
+!deploy/**/*.example.pem
+
+# Egress output
+/out/
+/recordings/
+/deploy/recordings/
+
+# JS
+node_modules/
+.pnpm-store/
+dist/
+.turbo/
+*.tsbuildinfo
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+test-results/
+playwright-report/

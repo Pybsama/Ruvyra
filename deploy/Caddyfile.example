@@ -1,0 +1,17 @@
+# TLS for Ruvyra's HTTP port (7880): signaling (wss://<domain>/rtc), the
+# server API (/api), workers (/worker). Caddy gets and renews the certificate
+# and proxies WebSockets without extra settings. Used by
+# deploy/docker-compose.prod.yml; RUVYRA_DOMAIN comes from deploy/.env.
+{$RUVYRA_DOMAIN} {
+	# Metrics and node-to-node routes stay off the internet. Cluster nodes
+	# talk to each other on their private addresses, never through Caddy.
+	handle /metrics {
+		respond 404
+	}
+	handle /internal/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy 127.0.0.1:7880
+	}
+}

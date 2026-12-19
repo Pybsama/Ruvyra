@@ -1,0 +1,18 @@
+# Ruvyra server configuration (see docs/Architecture.md §12 for every option).
+# API keys come from the RUVYRA_KEYS environment variable ("key: secret").
+port: 7880
+log_level: info
+rtc:
+  udp_port: 7882
+  tcp_port: 7881
+  # Public IP announced to clients. Override with RUVYRA_NODE_IP.
+  node_ip: ""
+room:
+  auto_create: true
+  empty_timeout: 300
+  departure_timeout: 20
+# redis:
+#   address: redis:6379
+# webhook:
+#   api_key: <one of your keys>
+#   urls: ["https://example.com/ruvyra/webhook"]

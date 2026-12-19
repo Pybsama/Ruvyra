@@ -1,0 +1,58 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: #0d1117;
+  color: #e6edf3;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #21262d;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+  background: #0d1117;
+  color: inherit;
+}
+
+.lobby { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.lobby form { width: min(380px, 100%); display: grid; gap: 14px; }
+.lobby h1 { margin: 0 0 8px; font-size: 26px; }
+.lobby label { display: grid; gap: 6px; font-size: 14px; color: #9da7b3; }
+.lobby label.check { display: flex; align-items: center; gap: 8px; }
+.lobby label.check input { width: auto; }
+.lobby button { background: #238636; border-color: #238636; font-weight: 600; }
+
+.warn { color: #d29922; font-size: 13px; margin: 0; }
+.error { color: #f85149; font-size: 13px; margin: 0; }
+.banner { padding: 6px 16px; background: #2d1214; }
+
+.call { height: 100vh; display: grid; grid-template-rows: auto auto 1fr auto; }
+.call header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #21262d; }
+.call .spacer { flex: 1; }
+.state { font-size: 13px; color: #9da7b3; }
+.state-reconnecting, .state-connecting { color: #d29922; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #1f6feb33; color: #79c0ff; }
+.body { display: flex; min-height: 0; }
+.stage { flex: 1; padding: 12px; overflow: auto; }
+.call footer { padding: 10px; border-top: 1px solid #21262d; }
+
+.chat { width: 300px; display: flex; flex-direction: column; border-left: 1px solid #21262d; }
+.chat .messages { flex: 1; overflow: auto; padding: 10px 12px; font-size: 14px; }
+.chat .messages p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.chat .messages p.mine b { color: #3fb950; }
+.chat .messages p.transcript { color: #8b949e; font-style: italic; }
+.chat form { padding: 10px; border-top: 1px solid #21262d; }
+
+@media (max-width: 720px) {
+  .chat { display: none; }
+}

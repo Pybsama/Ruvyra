@@ -1,0 +1,1 @@
+{"type":"subscribed_quality_update","payload":{"track_sid":"TR_abc123def456","subscribed_qualities":[{"quality":"low","enabled":true},{"quality":"medium","enabled":false},{"quality":"high","enabled":false}]}}

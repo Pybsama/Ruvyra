@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+FROM golang:1.26-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+ARG VERSION=dev
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath \
+    -ldflags "-s -w -X github.com/ruvyra/ruvyra/pkg/version.Version=${VERSION}" \
+    -o /out/ruvyra-server ./cmd/server
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/ruvyra-server /ruvyra-server
+# 7880 HTTP/WS, 7881 ICE/TCP, 7882 ICE/UDP mux, 3478 TURN/UDP, 5349 TURN/TLS
+EXPOSE 7880/tcp 7881/tcp 7882/udp 3478/udp 5349/tcp
+USER nonroot:nonroot
+ENTRYPOINT ["/ruvyra-server"]

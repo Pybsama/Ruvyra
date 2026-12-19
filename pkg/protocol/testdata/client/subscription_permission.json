@@ -1,0 +1,1 @@
+{"type":"subscription_permission","payload":{"all_participants":false,"track_permissions":[{"participant_identity":"bob","all_tracks":true}]}}

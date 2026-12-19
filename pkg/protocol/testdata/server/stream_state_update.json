@@ -1,0 +1,1 @@
+{"type":"stream_state_update","payload":{"stream_states":[{"participant_sid":"PA_bob000000000","track_sid":"TR_abc123def456","state":"paused"}]}}

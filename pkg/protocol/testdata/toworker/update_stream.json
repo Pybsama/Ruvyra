@@ -1,0 +1,1 @@
+{"type":"update_stream","payload":{"job_id":"AJ_egr123def456","add_output_urls":["rtmp://b.example.com/live/key2"],"remove_output_urls":["rtmp://live.example.com/app/secret-key"]}}

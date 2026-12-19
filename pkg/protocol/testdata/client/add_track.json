@@ -1,0 +1,1 @@
+{"type":"add_track","payload":{"cid":"c1a2b3","name":"camera","type":"video","source":"camera","width":1280,"height":720,"encryption":"gcm","layers":[{"quality":"low","width":320,"height":180,"bitrate":150000,"rid":"q"},{"quality":"medium","width":640,"height":360,"bitrate":500000,"rid":"h"},{"quality":"high","width":1280,"height":720,"bitrate":1700000,"rid":"f"}]}}

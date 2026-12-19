@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "paths": { "@ruvyra/client": ["../client/src/index.ts"] }
+  },
+  "include": ["src", "test"]
+}

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruvyra dev test page</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; padding: 16px; }
+  header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  input { padding: 6px 8px; }
+  button { padding: 6px 12px; cursor: pointer; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+  .tile { position: relative; background: #111; border-radius: 8px; overflow: hidden; aspect-ratio: 16/9; outline: 3px solid transparent; transition: outline-color .2s; }
+  .tile.speaking { outline-color: #3ccf7a; }
+  .tile video { width: 100%; height: 100%; object-fit: cover; }
+  .tile .name { position: absolute; left: 8px; bottom: 6px; color: #fff; font-size: 13px; text-shadow: 0 1px 2px #000; }
+  #chat { margin-top: 12px; max-width: 600px; }
+  #log { height: 140px; overflow: auto; border: 1px solid #8884; padding: 6px; font-size: 13px; }
+  #status { font-size: 13px; opacity: .8; }
+  header label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; font-weight: 600; }
+  header .actions { display: flex; gap: 8px; align-self: flex-end; }
+  #count { font-size: 13px; font-weight: 600; }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<h1>Ruvyra test call</h1>
+<header>
+  <label for="room">Room name<input id="room" value="demo" size="12" autocomplete="off"></label>
+  <label for="identity">Your name<input id="identity" placeholder="e.g. alice" size="14" autocomplete="off"></label>
+  <div class="actions">
+    <button id="join">Join call</button>
+    <button id="leave" disabled>Leave</button>
+    <button id="mute" disabled>Mute mic</button>
+  </div>
+</header>
+<p><span id="count"></span> <span id="status">Not connected. Pick a room name and your name, then Join call.</span></p>
+<div id="grid"></div>
+<div id="chat">
+  <div id="log"></div>
+  <form id="chatForm"><input id="msg" placeholder="message" size="40"> <button>Send</button></form>
+</div>
+<script>
+// Minimal client of the Ruvyra protocol (docs/Architecture.md §5). The real SDK is @ruvyra/client.
+const $ = (id) => document.getElementById(id);
+// ?room=<name>&name=<you> prefill the form, so a call link can be shared.
+const qs = new URLSearchParams(location.search);
+$('room').value = qs.get('room') || 'demo';
+$('identity').value = qs.get('name') || 'user-' + Math.random().toString(36).slice(2, 6);
+let ws, pub, sub, localStream, reliableDC, me, pingTimer;
+const participants = new Map(); // sid -> info
+const tiles = new Map();        // participant sid -> tile element
+const pendingAcks = new Map();  // cid -> resolve
+let negotiating = false, negotiatePending = false;
+const pubCands = [], subCands = [];
+
+function send(type, payload) { ws?.readyState === 1 && ws.send(JSON.stringify({ type, payload })); }
+function status(s) { $('status').textContent = s; }
+function log(s) { const d = document.createElement('div'); d.textContent = s; $('log').appendChild(d); $('log').scrollTop = 1e9; }
+
+function tileFor(sid, name) {
+  let t = tiles.get(sid);
+  if (!t) {
+    t = document.createElement('div'); t.className = 'tile';
+    t.innerHTML = '<video autoplay playsinline></video><span class="name"></span>';
+    $('grid').appendChild(t); tiles.set(sid, t);
+  }
+  t.querySelector('.name').textContent = name;
+  return t;
+}
+function removeTile(sid) { tiles.get(sid)?.remove(); tiles.delete(sid); updateCount(); }
+function updateCount() { $('count').textContent = me ? `${participants.size + 1} in call ·` : ''; }
+
+// Data packet frame: ver | kind | header_len (u16 BE) | JSON header | payload
+function encodeData(kind, header, payload) {
+  const h = new TextEncoder().encode(JSON.stringify(header));
+  const buf = new Uint8Array(4 + h.length + payload.length);
+  buf[0] = 1; buf[1] = kind; buf[2] = h.length >> 8; buf[3] = h.length & 0xff;
+  buf.set(h, 4); buf.set(payload, 4 + h.length);
+  return buf;
+}
+function decodeData(buf) {
+  const b = new Uint8Array(buf); const hl = (b[2] << 8) | b[3];
+  return { kind: b[1], header: JSON.parse(new TextDecoder().decode(b.slice(4, 4 + hl)) || '{}'), payload: b.slice(4 + hl) };
+}
+
+async function negotiate() {
+  if (negotiating) { negotiatePending = true; return; }
+  negotiating = true;
+  const offer = await pub.createOffer();
+  await pub.setLocalDescription(offer);
+  send('offer', { type: 'offer', sdp: offer.sdp });
+}
+
+let mediaNote = '';
+
+// openMedia tries camera+mic, then mic only, then nothing (viewer), and says why.
+async function openMedia() {
+  const md = navigator.mediaDevices;
+  if (!md?.getUserMedia) {
+    return [null, 'viewer only: camera/mic need HTTPS or localhost (this page is ' + location.origin + ')'];
+  }
+  let err;
+  for (const c of [{ audio: true, video: { width: 640, height: 360 } }, { audio: true }]) {
+    try {
+      const s = await md.getUserMedia(c);
+      return [s, c.video ? '' : 'mic only: camera unavailable (' + reason(err) + ')'];
+    } catch (e) { err = e; }
+  }
+  return [null, 'viewer only: ' + reason(err)];
+}
+
+function reason(e) {
+  switch (e?.name) {
+    case 'NotAllowedError': return 'permission denied';
+    case 'NotReadableError': return 'device in use by another app/browser';
+    case 'NotFoundError': return 'no device found';
+    default: return e?.message || 'unknown error';
+  }
+}
+
+async function join() {
+  const room = $('room').value, identity = $('identity').value;
+  const res = await fetch(`/dev/token?room=${encodeURIComponent(room)}&identity=${encodeURIComponent(identity)}`);
+  if (!res.ok) { status('token error'); return; }
+  const { token } = await res.json();
+  [localStream, mediaNote] = await openMedia();
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/rtc?access_token=${token}&protocol=1&sdk=js&auto_subscribe=1`);
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); handle(m.type, m.payload).catch(console.error); };
+  ws.onclose = () => cleanup('disconnected');
+  status('connecting…');
+}
+
+async function handle(type, p) {
+  switch (type) {
+    case 'join': {
+      me = p.participant;
+      const iceServers = (p.ice_servers || []).map(s => ({ urls: s.urls, username: s.username, credential: s.credential }));
+      pub = new RTCPeerConnection({ iceServers });
+      sub = new RTCPeerConnection({ iceServers });
+      pub.onicecandidate = (e) => e.candidate && send('trickle', { candidate: toCand(e.candidate), target: 'publisher' });
+      sub.onicecandidate = (e) => e.candidate && send('trickle', { candidate: toCand(e.candidate), target: 'subscriber' });
+      pub.onnegotiationneeded = () => negotiate();
+      sub.ontrack = (e) => {
+        const [pSid] = (e.streams[0]?.id || '').split('|');
+        const info = participants.get(pSid);
+        const tile = tileFor(pSid, info?.identity || pSid);
+        const v = tile.querySelector('video');
+        if (!v.srcObject) v.srcObject = new MediaStream();
+        v.srcObject.addTrack(e.track);
+        e.track.onended = () => v.srcObject?.removeTrack(e.track);
+      };
+      sub.ondatachannel = (e) => { e.channel.binaryType = 'arraybuffer'; e.channel.onmessage = (ev) => {
+        const d = decodeData(ev.data);
+        if (d.header.topic === 'chat') log(`${d.header.participant_identity}: ${new TextDecoder().decode(d.payload)}`);
+      }; };
+      reliableDC = pub.createDataChannel('_reliable');
+      pub.createDataChannel('_lossy', { ordered: false, maxRetransmits: 0 });
+      for (const o of p.other_participants || []) participants.set(o.sid, o), tileFor(o.sid, o.identity);
+      updateCount();
+      if (localStream) {
+        const t = tileFor(me.sid, me.identity + ' (you)'); const v = t.querySelector('video');
+        v.muted = true; v.srcObject = localStream;
+        for (const track of localStream.getTracks()) {
+          const ack = new Promise(r => pendingAcks.set(track.id, r));
+          send('add_track', { cid: track.id, type: track.kind, source: track.kind === 'audio' ? 'microphone' : 'camera',
+            name: track.kind, width: 640, height: 360 });
+          await ack;
+          pub.addTrack(track, localStream);
+        }
+      }
+      pingTimer = setInterval(() => send('ping', { timestamp: Date.now() }), (p.ping_interval || 10) * 1000);
+      status(`joined ${p.room.name} as ${me.identity}` + (mediaNote ? ` (${mediaNote})` : ''));
+      $('join').disabled = true; $('leave').disabled = false; $('mute').disabled = !localStream?.getAudioTracks().length;
+      break;
+    }
+    case 'track_published': pendingAcks.get(p.cid)?.(p.track); pendingAcks.delete(p.cid); break;
+    case 'answer':
+      await pub.setRemoteDescription({ type: 'answer', sdp: p.sdp });
+      for (const c of pubCands.splice(0)) await pub.addIceCandidate(c);
+      negotiating = false;
+      if (negotiatePending) { negotiatePending = false; negotiate(); }
+      break;
+    case 'offer': {
+      await sub.setRemoteDescription({ type: 'offer', sdp: p.sdp });
+      for (const c of subCands.splice(0)) await sub.addIceCandidate(c);
+      const answer = await sub.createAnswer();
+      await sub.setLocalDescription(answer);
+      send('answer', { type: 'answer', sdp: answer.sdp });
+      break;
+    }
+    case 'trickle': {
+      const pc = p.target === 'subscriber' ? sub : pub;
+      const c = { candidate: p.candidate.candidate, sdpMid: p.candidate.sdp_mid, sdpMLineIndex: p.candidate.sdp_mline_index, usernameFragment: p.candidate.username_fragment };
+      if (pc.remoteDescription) await pc.addIceCandidate(c); else (pc === sub ? subCands : pubCands).push(c);
+      break;
+    }
+    case 'update':
+      for (const info of p.participants) {
+        if (info.sid === me?.sid) { me = info; continue; }
+        if (info.state === 'disconnected') { participants.delete(info.sid); removeTile(info.sid); log(`${info.identity} left`); }
+        else { if (!participants.has(info.sid)) log(`${info.identity} joined`); participants.set(info.sid, info); tileFor(info.sid, info.identity); updateCount(); }
+      }
+      break;
+    case 'speakers_changed':
+      for (const s of p.speakers) tiles.get(s.sid)?.classList.toggle('speaking', s.active);
+      break;
+    case 'mute':
+      localStream?.getTracks().forEach(t => { if (t.kind === 'audio') t.enabled = !p.muted; });
+      break;
+    case 'leave': cleanup(`left: ${p.reason}`); break;
+  }
+}
+
+function toCand(c) { const j = c.toJSON(); return { candidate: j.candidate, sdp_mid: j.sdpMid, sdp_mline_index: j.sdpMLineIndex, username_fragment: j.usernameFragment }; }
+
+function cleanup(msg) {
+  clearInterval(pingTimer);
+  pub?.close(); sub?.close(); pub = sub = null;
+  localStream?.getTracks().forEach(t => t.stop()); localStream = null;
+  for (const sid of [...tiles.keys()]) removeTile(sid);
+  participants.clear(); me = null; updateCount();
+  status(msg); $('join').disabled = false; $('leave').disabled = true; $('mute').disabled = true;
+}
+
+$('join').onclick = () => join().catch(e => status('error: ' + e.message));
+$('leave').onclick = () => { send('leave', { reason: 'client_initiated' }); ws?.close(); };
+$('mute').onclick = () => {
+  const a = localStream?.getAudioTracks()[0]; if (!a) return;
+  a.enabled = !a.enabled; $('mute').textContent = a.enabled ? 'Mute mic' : 'Unmute mic';
+  // Find the server track SID for our mic from our participant info.
+  const sid = (me?.tracks || []).find(t => t.type === 'audio')?.sid;
+  if (sid) send('mute', { sid, muted: !a.enabled });
+};
+$('chatForm').onsubmit = (e) => {
+  e.preventDefault(); const text = $('msg').value; if (!text || reliableDC?.readyState !== 'open') return;
+  reliableDC.send(encodeData(2, { topic: 'chat' }, new TextEncoder().encode(text)));
+  log(`me: ${text}`); $('msg').value = '';
+};
+</script>
+</body>
+</html>

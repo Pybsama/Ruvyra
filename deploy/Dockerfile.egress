@@ -1,0 +1,57 @@
+# syntax=docker/dockerfile:1
+# Ruvyra egress worker (Architecture §9, §14): Go worker + ffmpeg +
+# Chromium/Xvfb/PulseAudio for room composite + the built web template.
+#
+#   docker build -f deploy/Dockerfile.egress -t ruvyra/egress:dev .
+#   docker build -f deploy/Dockerfile.egress --target test -t ruvyra/egress-test:dev .
+#
+# The `test` stage is the Go toolchain plus the same media tools; use it to
+# run the egress media tests: GO_IMAGE=ruvyra/egress-test:dev scripts/dgo.sh test ./egress/...
+
+FROM node:24 AS template
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+WORKDIR /src
+COPY sdks/js/packages/client/src sdks/js/packages/client/src
+COPY sdks/js/packages/react/src sdks/js/packages/react/src
+COPY egress/template egress/template
+WORKDIR /src/egress/template
+RUN --mount=type=cache,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
+RUN pnpm exec vite build
+
+FROM golang:1.26 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+ARG VERSION=dev
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath \
+    -ldflags "-s -w -X github.com/ruvyra/ruvyra/pkg/version.Version=${VERSION}" \
+    -o /out/egress ./cmd/egress
+
+# Media tools shared by the runtime and test images.
+FROM debian:trixie-slim AS media
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ffmpeg chromium xvfb pulseaudio pulseaudio-utils fonts-dejavu-core fonts-noto-color-emoji ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM media AS runtime
+RUN useradd --create-home --uid 1000 egress && mkdir -p /out /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix \
+    && chown egress:egress /out
+COPY --from=build /out/egress /usr/local/bin/egress
+COPY --from=template /src/egress/template/dist /opt/ruvyra/template
+ENV RUVYRA_EGRESS_TEMPLATE=/opt/ruvyra/template RUVYRA_EGRESS_OUT=/out
+USER egress
+VOLUME ["/out"]
+ENTRYPOINT ["/usr/local/bin/egress"]
+
+# Go toolchain + media tools + template, for `scripts/dgo.sh` (GO_IMAGE).
+FROM golang:1.26 AS test
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ffmpeg chromium xvfb pulseaudio pulseaudio-utils fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/* && mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix
+COPY --from=template /src/egress/template/dist /opt/ruvyra/template
+ENV RUVYRA_EGRESS_TEMPLATE=/opt/ruvyra/template
+
+FROM runtime

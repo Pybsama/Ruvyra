@@ -1,0 +1,127 @@
+# CI (Task 8.4): Go lint/test/vuln, fuzz smoke, JS SDKs and apps, Docker
+# images with the egress media tests, and the Swift/Kotlin reference clients.
+# JS, egress, Swift and Kotlin run in the same containers as local
+# development (scripts/dnode.sh, scripts/dgo.sh, AGENT.md), so a green run
+# here means the documented commands work.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1" # weekly: new vulnerabilities in unchanged code, longer fuzzing
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    name: Go (lint, race tests, govulncheck)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod # the toolchain line: the oldest patch without known reachable vulns
+      - name: gofmt
+        run: |
+          out=$(git ls-files -z '*.go' | xargs -0 gofmt -l)
+          if [ -n "$out" ]; then echo "gofmt needed:"; echo "$out"; exit 1; fi
+      - name: go vet
+        run: |
+          go vet ./...
+          go vet -tags live ./test/
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - name: go mod tidy is clean
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+      - name: test (race)
+        run: go test -race -count=1 -timeout 15m ./...
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  fuzz:
+    name: Fuzz (smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: fuzz every target
+        env:
+          GO: go
+        # 15 s per target on pushes, 3 min on the weekly run.
+        run: scripts/fuzz.sh ${{ github.event_name == 'schedule' && '3m' || '15s' }}
+
+  js:
+    name: JS SDKs, React apps, npm audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: SDKs (sdks/js workspace)
+        run: |
+          scripts/dnode.sh install --frozen-lockfile
+          scripts/dnode.sh typecheck
+          scripts/dnode.sh test
+          scripts/dnode.sh build
+      - name: react-meet example
+        run: |
+          scripts/dnode.sh -C ../../examples/react-meet install --frozen-lockfile
+          scripts/dnode.sh -C ../../examples/react-meet build
+      - name: egress composite template
+        run: |
+          scripts/dnode.sh -C ../../egress/template install --frozen-lockfile
+          scripts/dnode.sh -C ../../egress/template build
+      - name: audit production dependencies
+        run: |
+          scripts/dnode.sh audit --prod
+          scripts/dnode.sh -C ../../examples/react-meet audit --prod
+          scripts/dnode.sh -C ../../egress/template audit --prod
+
+  images:
+    name: Docker images and egress media tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: build images
+        run: |
+          docker build -f deploy/Dockerfile.server -t ruvyra/server:ci .
+          docker build -f deploy/Dockerfile.agent  -t ruvyra/voice-agent:ci .
+          docker build -f deploy/Dockerfile.meet   -t ruvyra/meet:ci .
+          docker build -f deploy/Dockerfile.egress -t ruvyra/egress:ci .
+      - name: egress media tests (ffmpeg, Chromium, Xvfb, PulseAudio)
+        run: |
+          docker build -f deploy/Dockerfile.egress --target test -t ruvyra/egress-test:ci .
+          GO_IMAGE=ruvyra/egress-test:ci scripts/dgo.sh test -count=1 ./egress/...
+      - name: compose files are valid
+        run: |
+          touch deploy/.env
+          docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.dev.yml config -q
+          docker compose -f deploy/docker-compose.yml --profile egress --profile agents --profile demo config -q
+          docker compose -f deploy/docker-compose.cluster.yml config -q
+
+  mobile:
+    name: Swift and Kotlin reference clients
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: swift test
+        run: docker run --rm -v "$PWD:/src" -w /src/sdks/swift swift:6.2 swift test
+      - name: kotlin test
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src/sdks/kotlin gradle:9-jdk21
+          gradle test --no-daemon --project-cache-dir /tmp/gradle-project

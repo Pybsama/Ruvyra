@@ -1,0 +1,30 @@
+# syntax=docker/dockerfile:1
+# The react-meet example: the web app (built with Vite from the SDK sources)
+# served by examples/token-server, which also hands out join tokens.
+
+FROM node:24 AS web
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+WORKDIR /src
+COPY sdks/js/packages/client/src sdks/js/packages/client/src
+COPY sdks/js/packages/react/src sdks/js/packages/react/src
+COPY examples/react-meet examples/react-meet
+WORKDIR /src/examples/react-meet
+RUN --mount=type=cache,target=/pnpm-store pnpm install --frozen-lockfile --store-dir /pnpm-store
+# Type checking happens in the dev workflow (scripts/dnode.sh); here only bundle.
+RUN pnpm exec vite build
+
+FROM golang:1.26-alpine AS server
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/token-server ./examples/token-server
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=server /out/token-server /token-server
+COPY --from=web /src/examples/react-meet/dist /web
+EXPOSE 8080
+USER nonroot:nonroot
+ENTRYPOINT ["/token-server", "-static", "/web"]

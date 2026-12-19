@@ -1,0 +1,45 @@
+# Production override for one Linux server with a public IP and a DNS name
+# pointing at it (docs/Deployment.md):
+#   cp deploy/.env.example deploy/.env   # keys, RUVYRA_NODE_IP=<public IP>, RUVYRA_DOMAIN=<rtc.example.com>
+#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+#
+# - ruvyra uses the host network: media skips Docker's NAT and port proxy
+#   (much better UDP throughput, see README "Load testing"). Its HTTP port is
+#   bound to 127.0.0.1 and served by Caddy as https/wss on 443. Media ports
+#   (7881/tcp, 7882/udp) are open on the host.
+# - Workers (egress, agents) and the demo app reach the server like any client,
+#   through wss://<domain>.
+services:
+  ruvyra:
+    network_mode: host
+    ports: !reset []
+    depends_on: !reset []
+    command: ["--config", "/etc/ruvyra/ruvyra.yaml", "--bind", "127.0.0.1"]
+
+  caddy:
+    image: caddy:2
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      RUVYRA_DOMAIN: "${RUVYRA_DOMAIN:?set RUVYRA_DOMAIN in deploy/.env}"
+    volumes:
+      - ./Caddyfile.example:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+  egress:
+    environment:
+      RUVYRA_URL: "wss://${RUVYRA_DOMAIN}"
+
+  voice-agent:
+    environment:
+      RUVYRA_URL: "wss://${RUVYRA_DOMAIN}"
+
+  meet:
+    environment:
+      RUVYRA_API_URL: "https://${RUVYRA_DOMAIN}"
+      RUVYRA_PUBLIC_URL: "wss://${RUVYRA_DOMAIN}"
+
+volumes:
+  caddy-data:
+  caddy-config:
