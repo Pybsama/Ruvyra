@@ -47,6 +47,7 @@ input {
 .call footer { padding: 10px; border-top: 1px solid #21262d; }
 
 .chat { width: 300px; display: flex; flex-direction: column; border-left: 1px solid #21262d; }
+.chat[hidden] { display: none; }
 .chat .messages { flex: 1; overflow: auto; padding: 10px 12px; font-size: 14px; }
 .chat .messages p { margin: 0 0 8px; overflow-wrap: anywhere; }
 .chat .messages p.mine b { color: #3fb950; }

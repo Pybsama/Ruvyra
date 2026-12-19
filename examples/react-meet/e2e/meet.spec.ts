@@ -39,6 +39,17 @@ test('two people meet, see each other and chat', async ({ browser }) => {
   await expect(ann.locator('.chat').getByText('hello from Ann')).toBeVisible({ timeout: 10_000 });
   await expect(ben.locator('.chat').getByText('hello from Ann')).toBeVisible({ timeout: 10_000 });
 
+  await ann.getByRole('button', { name: 'Hide chat' }).click();
+  const chat = ann.locator('.chat');
+  await expect(chat).toBeHidden();
+  await ben.getByLabel('chat message').fill('hello while hidden');
+  await ben.getByLabel('chat message').press('Enter');
+  // Wait for delivery on Ann's side before reopening the panel.
+  await expect(chat.getByText('hello while hidden')).toBeAttached({ timeout: 10_000 });
+  await ann.getByRole('button', { name: 'Chat', exact: true }).click();
+  await expect(chat.getByText('hello from Ann')).toBeVisible();
+  await expect(chat.getByText('hello while hidden')).toBeVisible();
+
   await ben.getByRole('button', { name: 'Mute' }).click();
   await expect(ann.getByText('Ben · muted')).toBeVisible({ timeout: 10_000 });
 

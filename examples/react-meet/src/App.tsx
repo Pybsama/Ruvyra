@@ -181,14 +181,14 @@ function Call({ session, error, onLeave }: { session: Session; error: string; on
         <span className="spacer" />
         {agent && !session.e2ee && <button onClick={() => void invite()}>Invite assistant</button>}
         <button onClick={copyLink}>Copy link</button>
-        <button onClick={() => setChatOpen((o) => !o)}>{chatOpen ? 'Hide chat' : 'Chat'}</button>
+        <button aria-expanded={chatOpen} onClick={() => setChatOpen((o) => !o)}>{chatOpen ? 'Hide chat' : 'Chat'}</button>
       </header>
       {(error || notice) && <p className="error banner">{error || notice}</p>}
       <div className="body">
         <section className="stage">
           <GridLayout tracks={tracks} />
         </section>
-        {chatOpen && <Chat />}
+        <Chat open={chatOpen} />
       </div>
       <footer>
         <ControlBar onLeave={onLeave} onError={(e) => setNotice(e.message)} />
@@ -198,7 +198,7 @@ function Call({ session, error, onLeave }: { session: Session; error: string; on
   );
 }
 
-function Chat() {
+function Chat({ open }: { open: boolean }) {
   const { chatMessages, send } = useChat();
   const room = useRoom();
   const [text, setText] = useState('');
@@ -230,10 +230,10 @@ function Chat() {
   // Block body on purpose: newer Chrome returns a Promise from scrollIntoView,
   // and React would call whatever an effect returns as its cleanup.
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
-  }, [lines.length]);
+    if (open) end.current?.scrollIntoView({ block: 'end' });
+  }, [open, lines.length]);
   return (
-    <aside className="chat">
+    <aside className="chat" hidden={!open}>
       <div className="messages">
         {lines.map((m, i) => (
           <p key={i} className={[m.mine ? 'mine' : '', m.transcript ? 'transcript' : ''].join(' ').trim()}>
