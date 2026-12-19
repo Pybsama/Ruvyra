@@ -9,7 +9,7 @@ import (
 	"github.com/pion/interceptor/pkg/cc"
 	"github.com/pion/webrtc/v4"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 const negotiationDebounce = 50 * time.Millisecond

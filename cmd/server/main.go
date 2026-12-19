@@ -10,10 +10,10 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/ruvyra/ruvyra/pkg/config"
-	"github.com/ruvyra/ruvyra/pkg/logger"
-	"github.com/ruvyra/ruvyra/pkg/service"
-	"github.com/ruvyra/ruvyra/pkg/version"
+	"github.com/sonambharti/Ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/pkg/logger"
+	"github.com/sonambharti/Ruvyra/pkg/service"
+	"github.com/sonambharti/Ruvyra/pkg/version"
 )
 
 func main() {

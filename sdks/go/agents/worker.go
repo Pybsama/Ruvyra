@@ -35,10 +35,10 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/version"
-	"github.com/ruvyra/ruvyra/sdks/go/client"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/version"
+	"github.com/sonambharti/Ruvyra/sdks/go/client"
 )
 
 const (

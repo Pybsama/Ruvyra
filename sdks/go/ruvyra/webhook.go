@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
 )
 
 // maxWebhookBody caps webhook bodies.

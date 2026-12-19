@@ -13,8 +13,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/ruvyra/ruvyra/egress/upload"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/egress/upload"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // Params describe one egress job.

@@ -2,7 +2,7 @@ package sfu
 
 import (
 	"errors"
-	"github.com/ruvyra/ruvyra/pkg/telemetry"
+	"github.com/sonambharti/Ruvyra/pkg/telemetry"
 	"io"
 	"log/slog"
 	"sync"

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 func newDispatcher(t *testing.T) (*Registry, *Dispatcher, *atomic.Bool) {

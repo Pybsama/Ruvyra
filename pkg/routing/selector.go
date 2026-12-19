@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/pkg/config"
 )
 
 // Selector picks the node for a new room (Architecture §4).

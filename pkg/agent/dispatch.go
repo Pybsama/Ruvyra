@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/telemetry"
-	"github.com/ruvyra/ruvyra/pkg/utils"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/telemetry"
+	"github.com/sonambharti/Ruvyra/pkg/utils"
 )
 
 // ErrDispatchNotFound means the room has no dispatch with that ID.

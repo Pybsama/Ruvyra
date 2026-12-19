@@ -1,11 +1,11 @@
 package rtc
 
 import (
-	"github.com/ruvyra/ruvyra/pkg/telemetry"
+	"github.com/sonambharti/Ruvyra/pkg/telemetry"
 	"math"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 const connectionQualityInterval = 5 * time.Second

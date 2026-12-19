@@ -10,8 +10,8 @@ import (
 	"github.com/pion/rtp"
 	"github.com/pion/webrtc/v4"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/sdks/go/client"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/sdks/go/client"
 )
 
 // e2eeFrame builds the RTP payload of an end-to-end encrypted VP8 frame

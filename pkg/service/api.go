@@ -9,10 +9,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/routing"
-	"github.com/ruvyra/ruvyra/pkg/rtc"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/routing"
+	"github.com/sonambharti/Ruvyra/pkg/rtc"
 )
 
 // maxAPIBody caps request bodies (Security.md §4).

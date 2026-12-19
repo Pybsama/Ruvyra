@@ -25,8 +25,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/ruvyra/ruvyra/pkg/config"
-	"github.com/ruvyra/ruvyra/sdks/go/agents"
+	"github.com/sonambharti/Ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/sdks/go/agents"
 )
 
 func env(k, def string) string {

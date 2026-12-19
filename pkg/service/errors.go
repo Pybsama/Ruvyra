@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // API error codes (Architecture §6).

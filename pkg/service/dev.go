@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/rtc"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/rtc"
 )
 
 //go:embed devui

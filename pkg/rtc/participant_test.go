@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 type recordSink struct {

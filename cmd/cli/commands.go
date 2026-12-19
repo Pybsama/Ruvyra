@@ -6,9 +6,9 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/sdks/go/ruvyra"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/sdks/go/ruvyra"
 )
 
 // listFlag collects a repeatable string flag.

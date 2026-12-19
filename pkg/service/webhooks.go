@@ -1,9 +1,9 @@
 package service
 
 import (
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/rtc"
-	"github.com/ruvyra/ruvyra/pkg/webhook"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/rtc"
+	"github.com/sonambharti/Ruvyra/pkg/webhook"
 )
 
 // webhookListener turns room lifecycle callbacks into webhook events (PRD FR-80).

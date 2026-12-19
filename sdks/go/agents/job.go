@@ -5,8 +5,8 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/sdks/go/client"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/sdks/go/client"
 )
 
 // AutoSubscribe chooses which remote tracks Connect subscribes to.

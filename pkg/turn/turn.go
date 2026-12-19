@@ -17,8 +17,8 @@ import (
 
 	pturn "github.com/pion/turn/v4"
 
-	"github.com/ruvyra/ruvyra/pkg/config"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // Realm is the TURN realm.

@@ -17,10 +17,10 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/ruvyra/ruvyra/egress/pipeline"
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/version"
+	"github.com/sonambharti/Ruvyra/egress/pipeline"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/version"
 )
 
 const pingInterval = 10 * time.Second

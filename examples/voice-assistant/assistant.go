@@ -11,9 +11,9 @@ import (
 
 	"github.com/pion/webrtc/v4"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/sdks/go/agents"
-	"github.com/ruvyra/ruvyra/sdks/go/client"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/sdks/go/agents"
+	"github.com/sonambharti/Ruvyra/sdks/go/client"
 )
 
 // Transcript is the payload of a transcription data packet (Architecture

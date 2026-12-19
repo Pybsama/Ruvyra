@@ -66,7 +66,7 @@ Ruvyra is a **Selective Forwarding Unit (SFU)**. Publishers send one upstream (o
 /docs                these documents
 ```
 
-Go module: `github.com/ruvyra/ruvyra` (one module for server, egress, cli and Go SDK; the SDK lives at `/sdks/go` as a package path in the same module).
+Go module: `github.com/sonambharti/Ruvyra` (one module for server, egress, cli and Go SDK; the SDK lives at `/sdks/go` as a package path in the same module).
 
 ## 3. Server internals
 

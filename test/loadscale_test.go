@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/config"
-	"github.com/ruvyra/ruvyra/pkg/loadtest"
+	"github.com/sonambharti/Ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/pkg/loadtest"
 )
 
 // Opt-in scale run: server and load generator in one process on loopback,

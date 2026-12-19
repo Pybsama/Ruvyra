@@ -16,8 +16,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/loadtest"
-	"github.com/ruvyra/ruvyra/sdks/go/ruvyra"
+	"github.com/sonambharti/Ruvyra/pkg/loadtest"
+	"github.com/sonambharti/Ruvyra/sdks/go/ruvyra"
 )
 
 const usage = `Usage: ruvyra <command> [subcommand] [flags]

@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/config"
-	"github.com/ruvyra/ruvyra/pkg/loadtest"
+	"github.com/sonambharti/Ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/pkg/loadtest"
 )
 
 // TestLoadTestSmall runs the load tester against an in-process server: 3

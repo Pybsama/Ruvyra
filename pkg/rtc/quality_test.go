@@ -3,7 +3,7 @@ package rtc
 import (
 	"testing"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 func TestScoreForLoss(t *testing.T) {

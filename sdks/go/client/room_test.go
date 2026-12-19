@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/pion/webrtc/v4"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 func info(sid string, v uint32, state protocol.ParticipantState, tracks ...string) *protocol.ParticipantInfo {

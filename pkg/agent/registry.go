@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/utils"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/utils"
 )
 
 // Dispatch defaults (Architecture §8).

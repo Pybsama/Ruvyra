@@ -1,8 +1,8 @@
 package ruvyra
 
 import (
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // Aliases so SDK users need only this package. They are the exact wire types

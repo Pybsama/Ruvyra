@@ -5,7 +5,7 @@ Project instructions for Claude Code. The full agent guide is in **[AGENT.md](AG
 ## Quick context
 
 - **Ruvyra**: a self-hosted real-time communication platform (an alternative to Twilio Video or Agora). Go SFU (Pion v4), egress (recording/RTMP), AI agents, E2EE, JS/React/Go SDKs, Docker deployment.
-- Go module: `github.com/ruvyra/ruvyra`. Specs live in `docs/`.
+- Go module: `github.com/sonambharti/Ruvyra`. Specs live in `docs/`.
 
 ## Every session
 

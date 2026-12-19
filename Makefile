@@ -1,6 +1,6 @@
 GO        ?= go
 VERSION   ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
-LDFLAGS   := -s -w -X github.com/ruvyra/ruvyra/pkg/version.Version=$(VERSION)
+LDFLAGS   := -s -w -X github.com/sonambharti/Ruvyra/pkg/version.Version=$(VERSION)
 GO_IMAGE  ?= golang:1.26
 
 .PHONY: build test test-short lint fmt run-dev docker-test docker-build compose-up tidy

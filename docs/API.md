@@ -51,7 +51,7 @@ Every request to Ruvyra carries a JWT signed with one of the server's API keys. 
 
 ### Creating tokens
 
-Go (`github.com/ruvyra/ruvyra/sdks/go/ruvyra`):
+Go (`github.com/sonambharti/Ruvyra/sdks/go/ruvyra`):
 
 ```go
 // Join token with the default permissions.

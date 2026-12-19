@@ -7,9 +7,9 @@ import (
 	"net"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/routing"
-	"github.com/ruvyra/ruvyra/pkg/rtc"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/routing"
+	"github.com/sonambharti/Ruvyra/pkg/rtc"
 )
 
 // remoteRoomError means another node owns the room. Client-facing handlers

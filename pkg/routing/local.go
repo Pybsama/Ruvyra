@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/config"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // Options describe the local node.

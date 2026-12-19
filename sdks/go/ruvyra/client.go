@@ -20,8 +20,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // apiTokenTTL is the lifetime of the token minted for each API call.

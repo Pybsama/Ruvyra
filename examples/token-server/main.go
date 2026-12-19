@@ -35,7 +35,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ruvyra/ruvyra/sdks/go/ruvyra"
+	"github.com/sonambharti/Ruvyra/sdks/go/ruvyra"
 )
 
 type config struct {

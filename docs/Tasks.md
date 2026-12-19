@@ -7,7 +7,7 @@ Work top to bottom. Each phase ends in a runnable checkpoint.
 ---
 
 ## Phase 0 — Foundations
-- [x] 0.1 Repo scaffold: `go.mod` (`github.com/ruvyra/ruvyra`, go 1.26), `.gitignore`, `.editorconfig`, `Makefile` (build, test, lint, docker-test), `README.md`, `LICENSE` (Apache-2.0)
+- [x] 0.1 Repo scaffold: `go.mod` (`github.com/sonambharti/Ruvyra`, go 1.26), `.gitignore`, `.editorconfig`, `Makefile` (build, test, lint, docker-test), `README.md`, `LICENSE` (Apache-2.0)
 - [x] 0.2 Toolchain: local Go or `make docker-test` with the golang:1.26 image (→ ADR-020)
 - [x] 0.3 `pkg/utils`: `NewGUID(prefix)`, base62. Tests.
 - [x] 0.4 `pkg/logger`: slog setup (json/text, level), `Redact`, context helpers. Tests.

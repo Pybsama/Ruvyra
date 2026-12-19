@@ -1,4 +1,4 @@
-module github.com/ruvyra/ruvyra
+module github.com/sonambharti/Ruvyra
 
 go 1.26.0
 

@@ -3,14 +3,14 @@ package service
 import (
 	"context"
 	"errors"
-	"github.com/ruvyra/ruvyra/pkg/telemetry"
+	"github.com/sonambharti/Ruvyra/pkg/telemetry"
 	"log/slog"
 	"sync"
 	"time"
 
 	"github.com/coder/websocket"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 const (

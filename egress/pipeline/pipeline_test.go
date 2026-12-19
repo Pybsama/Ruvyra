@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 func TestParseJobAndCost(t *testing.T) {

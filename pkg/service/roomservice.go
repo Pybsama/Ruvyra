@@ -6,9 +6,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/rtc"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/rtc"
 )
 
 // RoomService implements /api/RoomService/* (Architecture §6): room management

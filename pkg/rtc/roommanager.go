@@ -4,15 +4,15 @@ import (
 	"context"
 	"errors"
 	"github.com/pion/webrtc/v4"
-	"github.com/ruvyra/ruvyra/pkg/telemetry"
+	"github.com/sonambharti/Ruvyra/pkg/telemetry"
 	"log/slog"
 	"regexp"
 	"sync"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/config"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/config"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // Errors returned by RoomManager.

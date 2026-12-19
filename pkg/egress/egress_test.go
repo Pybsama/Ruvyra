@@ -13,8 +13,8 @@ import (
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/ruvyra/ruvyra/pkg/agent"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/agent"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 func TestRedactStreamURL(t *testing.T) {

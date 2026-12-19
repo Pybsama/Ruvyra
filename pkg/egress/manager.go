@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/agent"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/telemetry"
-	"github.com/ruvyra/ruvyra/pkg/utils"
+	"github.com/sonambharti/Ruvyra/pkg/agent"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/telemetry"
+	"github.com/sonambharti/Ruvyra/pkg/utils"
 )
 
 var (

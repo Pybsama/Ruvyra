@@ -12,8 +12,8 @@ import (
 
 	"github.com/pion/webrtc/v4"
 
-	"github.com/ruvyra/ruvyra/pkg/egress"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/egress"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // participantPipeline records one participant's microphone and camera

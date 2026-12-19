@@ -3,7 +3,7 @@ package ruvyra
 import (
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
 )
 
 // NewAccessToken starts building a token signed with the API key and secret.

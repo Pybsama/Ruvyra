@@ -14,8 +14,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/egress"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/egress"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // displays hands out X display numbers to concurrent composite jobs.

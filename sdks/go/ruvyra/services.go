@@ -3,8 +3,8 @@ package ruvyra
 import (
 	"context"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // Each call mints a short-lived token with only the grant that method needs

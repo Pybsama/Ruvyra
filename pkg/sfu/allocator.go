@@ -1,7 +1,7 @@
 package sfu
 
 import (
-	"github.com/ruvyra/ruvyra/pkg/telemetry"
+	"github.com/sonambharti/Ruvyra/pkg/telemetry"
 	"log/slog"
 	"sort"
 	"sync"

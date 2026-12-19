@@ -144,6 +144,12 @@ Format: **Context → Decision → Consequences**. Status: Proposed | Accepted |
 - **Decision:** Room ownership is a single `HSETNX ruvyra:room_node`; every node re-reads the winner after writing. Ownership is not leased: a node whose stats are older than 10 s is treated as dead by whoever next looks the room up, which releases it with a compare-and-delete Lua script so a new owner's state is never removed. When every node is above `sysload_limit` the least-loaded one still gets the room instead of rejecting it. Room records are refreshed every 2 s from local state rather than on every event.
 - **Consequences:** No background reaper and no lease renewals per room. Rooms of a crashed node become reachable again ~10 s after its last heartbeat. Room records in `ListRooms` can be up to 2 s stale; records whose owner is gone are hidden. A busy cluster degrades by running hot rather than refusing calls.
 
+## ADR-032 Go module path follows the GitHub repository
+**Status:** Accepted (2026-12-19). Replaces the module path in ADR-031.
+**Context:** The repository was published at `github.com/sonambharti/Ruvyra`. `go get` resolves a module from its path, so `github.com/ruvyra/ruvyra` could not be fetched.
+**Decision:** The Go module is `github.com/sonambharti/Ruvyra`. Every other name from ADR-031 stays (npm, Swift, Kotlin, env vars, images, metrics).
+**Consequences:** Go import paths are case-sensitive, so the capital `R` is required. Moving the repository to an organization later means changing the path again.
+
 ## ADR-031 Project renamed from Arcwave to Ruvyra
 **Status:** Accepted (2026-12-19)
 **Context:** The project got a new name. Nothing had been released, so there were no outside users to keep compatible.

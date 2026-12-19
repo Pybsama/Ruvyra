@@ -9,9 +9,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/ruvyra/ruvyra/egress/upload"
-	"github.com/ruvyra/ruvyra/pkg/egress"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/egress/upload"
+	"github.com/sonambharti/Ruvyra/pkg/egress"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // encoder is the transcoding ffmpeg shared by participant and composite

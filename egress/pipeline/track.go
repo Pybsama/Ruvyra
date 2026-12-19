@@ -14,9 +14,9 @@ import (
 	"github.com/pion/webrtc/v4"
 	"github.com/pion/webrtc/v4/pkg/media/oggwriter"
 
-	"github.com/ruvyra/ruvyra/pkg/egress"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/sdks/go/client"
+	"github.com/sonambharti/Ruvyra/pkg/egress"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/sdks/go/client"
 )
 
 // subscribed is a track delivered by the room client.

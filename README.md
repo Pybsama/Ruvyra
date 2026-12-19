@@ -225,7 +225,7 @@ Notes:
 An agent is a program that joins calls as a participant: a voice assistant, a note taker, a moderator bot. Agents run as **workers** that connect to the server (`/worker`) and get **jobs**: "join room X". `examples/voice-assistant` is a complete one that talks through OpenAI Realtime; write your own with the Go agents SDK:
 
 ```go
-import "github.com/ruvyra/ruvyra/sdks/go/agents"
+import "github.com/sonambharti/Ruvyra/sdks/go/agents"
 
 w := agents.NewWorker(agents.WorkerOptions{
 	URL: "ws://localhost:7880", APIKey: key, APISecret: secret,
@@ -256,7 +256,7 @@ If no worker is free, the request waits until one connects. If a worker crashes,
 
 ## Go server SDK
 
-Backends use `github.com/ruvyra/ruvyra/sdks/go/ruvyra` to create tokens, manage rooms and receive webhooks:
+Backends use `github.com/sonambharti/Ruvyra/sdks/go/ruvyra` to create tokens, manage rooms and receive webhooks:
 
 ```go
 rooms := ruvyra.NewRoomServiceClient("https://ruvyra.example.com", apiKey, apiSecret)

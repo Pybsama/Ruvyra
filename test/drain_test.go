@@ -8,10 +8,10 @@ import (
 
 	"github.com/alicebob/miniredis/v2"
 
-	"github.com/ruvyra/ruvyra/pkg/auth"
-	"github.com/ruvyra/ruvyra/pkg/protocol"
-	"github.com/ruvyra/ruvyra/pkg/routing"
-	"github.com/ruvyra/ruvyra/sdks/go/client"
+	"github.com/sonambharti/Ruvyra/pkg/auth"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/routing"
+	"github.com/sonambharti/Ruvyra/sdks/go/client"
 )
 
 // leaveSeen records the leave a client receives and the room's cluster owner

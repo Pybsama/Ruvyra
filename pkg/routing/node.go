@@ -7,7 +7,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/ruvyra/ruvyra/pkg/protocol"
+	"github.com/sonambharti/Ruvyra/pkg/protocol"
 )
 
 // NodeState is the lifecycle state a node advertises.
